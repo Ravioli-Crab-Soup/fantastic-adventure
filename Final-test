@@ -1,0 +1,68 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int n = 32;
+        long result = ComputeS(n);
+        Console.WriteLine(result); // 133143986176
+    }
+
+    // Вычисляет S(n) = sum L(s) для всех бинарных строк s длины n
+    static long ComputeS(int n)
+    {
+        long totalStrings = 1L << n; // 2^n
+        long sum = 0;
+        
+        for (int k = 1; k <= n; k++)
+        {
+            long countNoKRun = CountStringsNoKRun(n, k);
+            long countHasKRun = totalStrings - countNoKRun;
+            sum += countHasKRun;
+        }
+        return sum;
+    }
+
+    // Количество строк длины n БЕЗ k подряд идущих одинаковых символов
+    static long CountStringsNoKRun(int n, int forbidK)
+    {
+        if (forbidK == 1) return 0;
+        
+        long[,,] dp = new long[n + 1, 2, forbidK];
+        dp[1, 0, 1] = 1; // "0"
+        dp[1, 1, 1] = 1; // "1"
+        
+        for (int i = 1; i < n; i++)
+        {
+            for (int bit = 0; bit < 2; bit++)
+            {
+                for (int len = 1; len < forbidK; len++)
+                {
+                    long ways = dp[i, bit, len];
+                    if (ways == 0) continue;
+                    
+                    // Продолжаем тот же бит
+                    if (len + 1 < forbidK)
+                    {
+                        dp[i + 1, bit, len + 1] += ways;
+                    }
+                    
+                    // Меняем бит
+                    int newBit = 1 - bit;
+                    dp[i + 1, newBit, 1] += ways;
+                }
+            }
+        }
+        
+        long result = 0;
+        for (int bit = 0; bit < 2; bit++)
+        {
+            for (int len = 1; len < forbidK; len++)
+            {
+                result += dp[n, bit, len];
+            }
+        }
+        return result;
+    }
+}
